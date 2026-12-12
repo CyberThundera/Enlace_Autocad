@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Herramienta para AutoCAD</title>
+<style>
+:root{color-scheme:dark;--bg:#14171c;--panel:#1c2128;--p2:#262d37;--line:#344050;--txt:#e8edf3;--mut:#8b97a6;--acc:#3d9bff;--ok:#38d27a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;padding:32px 18px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:clamp(26px,5vw,36px);margin:0 0 6px;font-weight:650}
+.sub{color:var(--mut);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column}
+.card h2{margin:0 0 4px;font-size:24px}
+.tag{color:var(--mut);margin:0 0 16px;font-size:14px}
+ol{margin:0 0 20px;padding-left:20px;color:var(--mut)}
+ol li{margin-bottom:6px}ol b{color:var(--txt);font-weight:600}
+.btn{display:block;text-align:center;text-decoration:none;color:#fff;background:var(--acc);padding:14px 16px;border-radius:12px;font-weight:600;margin-top:auto}
+.btn small{display:block;font-weight:400;opacity:.85}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:var(--p2);border:1px solid var(--line);margin-top:10px}
+.ok{color:var(--ok);font-weight:600}
+.note{margin-top:18px;color:var(--mut);font-size:14px}
+a.l{color:var(--acc)}
+
+button.btn{border:0;font:inherit;font-weight:600;width:100%;cursor:pointer}
+.btn.ghost{border:1px solid var(--line)}
+dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:18px;padding:0;width:calc(100% - 28px);max-width:460px}
+dialog::backdrop{background:#000b}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 0}
+.dh b{color:var(--mut);font-weight:600;font-size:14px}
+.x{background:none;border:0;color:var(--txt);font-size:22px;cursor:pointer;padding:2px 8px;border-radius:8px}
+.sv{display:block;width:100%;background:var(--bg);border-radius:12px}
+.scene{padding:10px 16px 0}
+.st{padding:12px 16px 0;min-height:112px}.st h3{margin:0 0 6px;font-size:20px}.st p{margin:0;color:var(--mut)}
+.ct{display:flex;align-items:center;gap:8px;padding:14px 16px 16px}
+.ct button{background:var(--p2);color:var(--txt);border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;font:inherit;cursor:pointer}
+.dots{flex:1;display:flex;gap:6px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--acc)}
+.sv .p{fill:var(--p2);stroke:var(--line)}.sv .a{fill:var(--acc)}.sv .k{fill:#14171c}.sv .f{fill:#fff}
+.sv .t{fill:var(--mut);font:10px system-ui}.sv .w{fill:#fff;font:600 11px system-ui}.sv .ok{fill:var(--ok)}
+.sv .l{fill:none;stroke:var(--acc);stroke-width:2}
+.pulse,.hl{transform-box:fill-box;transform-origin:center;animation:pulse 1.2s infinite}
+.go{animation:go 1.6s ease-out forwards}.fall{animation:fall 1.6s ease-in forwards}
+.draw{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 3s forwards}
+.ring{transform-box:fill-box;transform-origin:center;fill:none;stroke:var(--acc);stroke-width:2;animation:ring 1.2s infinite}
+.scan{animation:scan 1.2s ease-in-out infinite alternate}
+@keyframes pulse{50%{opacity:.7;transform:scale(1.06)}}
+@keyframes go{from{transform:translate(200px,125px)}to{transform:translate(128px,88px)}}
+@keyframes fall{0%{transform:translateY(-8px);opacity:0}30%{opacity:1}100%{transform:translateY(40px);opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes ring{from{transform:scale(.2);opacity:1}to{transform:scale(1);opacity:0}}
+@keyframes scan{to{transform:translateY(44px)}}
+@media(prefers-reduced-motion:reduce){.sv *{animation:none!important}.draw{stroke-dashoffset:0}}
+
+body{padding-bottom:90px}
+.autor{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;color:var(--txt);text-decoration:none;box-shadow:0 4px 18px #0006}
+.autor:hover{border-color:var(--acc)}
+.av{position:relative;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;font:700 16px/36px system-ui;text-align:center;overflow:hidden;flex:none;font-style:normal}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.autor span{display:block;line-height:1.2;font-size:13px;font-weight:600}
+.autor small{display:block;color:var(--mut);font-weight:400}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Herramienta para AutoCAD</h1>
+  <p class="sub">Mira tu plano de AutoCAD en el celular, en tiempo real, e imprímelo desde ahí.</p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>PC</h2>
+      <p class="tag">Windows · AutoCAD completo (no LT)</p>
+      <ol>
+        <li>Instala <a class="l" href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a> si no lo tienes.</li>
+        <li><b>Descarga</b> el .zip y descomprímelo.</li>
+        <li>Abre AutoCAD con un dibujo.</li>
+        <li>Doble clic en <b>iniciar.bat</b>: sale un código QR.</li>
+      </ol>
+      <a class="btn" href="Autocad-Enlace" download>Descargar para PC<small><Autocad-Enlace class="rar"></Autocad-Enlace> 10 KB</small></a>
+      <button class="btn ghost" id="abrir">▶ Instrucciones</button>
+    </section>
+
+    <section class="card">
+      <h2>Android</h2>
+      <p class="tag">Android · instala el APK</p>
+      <ol>
+        <li><b>Descarga</b> el APK e instálalo (permite instalar apps de esta fuente si Android lo pide).</li>
+        <li>Ten el celular en el <b>mismo Wi‑Fi</b> que la PC.</li>
+        <li>Con la PC lista, <b>escanea el QR</b> que muestra.</li>
+        <li>Toca <b>Imprimir en la PC</b> o <b>PDF en el celular</b>.</li>
+      </ol>
+      <a class="btn" href="Ejex0.1_1.apk" download>Descargar para Android<small>Ejex0.1_1.apk</small></a>
+    </section>
+  </div>
+
+  <p class="note">Abre AutoCAD y el programa con el mismo tipo de usuario (los dos normales o los dos como administrador). Si algo falla, usa <b>diagnostico.bat</b> dentro del zip.</p>
+</div>
+
+<a class="autor" href="https://github.com/CyberThundera" target="_blank" rel="noopener" aria-label="Perfil de GitHub de Víctor, CyberThundera">
+  <i class="av">V<img src="foto.png" width="36" height="36" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></i>
+  <span>Víctor<small>@CyberThundera</small></span>
+</a>
+<dialog id="ins" aria-label="Instrucciones para PC">
+  <div class="dh"><b id="paso"></b><button class="x" id="cerrar" aria-label="Cerrar">×</button></div>
+  <div class="scene"><svg class="sv" id="esc" viewBox="0 0 240 140" role="img"></svg></div>
+  <div class="st"><h3 id="tit"></h3><p id="txt"></p></div>
+  <div class="ct"><button id="prev" aria-label="Anterior">◀</button><div class="dots" id="dots"></div><button id="play" aria-label="Pausar">❚❚</button><button id="next" aria-label="Siguiente">▶</button></div>
+</dialog>
+<script>
+const qr=(x,y,n=11,c=4)=>{const f=(a,b)=>`<rect class="k" x="${x+a*c}" y="${y+b*c}" width="${3*c}" height="${3*c}"/><rect class="f" x="${x+a*c+c*.7}" y="${y+b*c+c*.7}" width="${c*1.6}" height="${c*1.6}"/>`;let o=`<rect class="f" x="${x-3}" y="${y-3}" width="${n*c+6}" height="${n*c+6}" rx="3"/>`+f(0,0)+f(n-3,0)+f(0,n-3);for(let i=0;i<n;i++)for(let j=0;j<n;j++){const e=(i<4&&j<4)||(i>n-5&&j<4)||(i<4&&j>n-5);if(!e&&(i*7+j*13+i*j)%3===0)o+=`<rect class="k" x="${x+i*c}" y="${y+j*c}" width="${c}" height="${c}"/>`}return o};
+const win=(t)=>`<rect class="p" x="20" y="12" width="200" height="116" rx="8"/><rect class="a" x="20" y="12" width="200" height="16" rx="8"/><text class="w" x="30" y="24">${t}</text>`;
+const P=[
+['Instala Python','Descárgalo de python.org/downloads e instálalo. Marca la casilla «Add python.exe to PATH». Si ya lo tienes, salta este paso.',
+ win('python.org')+'<rect class="a pulse" x="70" y="62" width="100" height="28" rx="6"/><text class="w" x="120" y="80" text-anchor="middle">Descargar</text><path class="f go" d="M0 0v14l4-4 3 7 3-1-3-7h5z"/>'],
+['Descarga el .zip','En esta página, en la celda PC, pulsa «Descargar para PC». Se guarda autocad-enlace.zip en tu carpeta Descargas.',
+ '<path class="p" d="M70 80h35l6 8h59v36H70z"/><text class="t" x="120" y="112" text-anchor="middle">Descargas</text><g class="fall"><rect class="a" x="105" y="14" width="30" height="38" rx="3"/><text class="w" x="120" y="38" text-anchor="middle">ZIP</text></g>'],
+['Descomprime','Clic derecho sobre el zip → «Extraer todo…». Se crea la carpeta autocad-enlace con los archivos.',
+ win('autocad-enlace')+['agente.py','pc.html','movil.html'].map((n,i)=>`<text class="t" x="40" y="${52+i*20}">📄 ${n}</text>`).join('')+'<rect class="a hl" x="34" y="100" width="110" height="18" rx="4"/><text class="w" x="40" y="113">⚙ iniciar.bat</text>'],
+['Abre AutoCAD','Abre AutoCAD 2026 con un dibujo (no la pestaña Inicio). No funciona con AutoCAD LT.',
+ win('AutoCAD 2026 · Drawing1')+'<rect class="k" x="26" y="32" width="188" height="90"/><path class="l draw" d="M50 105V55h70v50zM120 80h60"/>'],
+['Abre iniciar.bat','En la carpeta, doble clic en iniciar.bat, sin «Ejecutar como administrador». Si Windows pregunta por el firewall, permite redes privadas.',
+ '<rect class="p" x="92" y="28" width="56" height="64" rx="6"/><text class="w" x="120" y="64" text-anchor="middle">.bat</text><text class="t" x="120" y="114" text-anchor="middle">iniciar.bat</text><circle class="ring" cx="120" cy="60" r="34"/><circle class="ring" cx="120" cy="60" r="34" style="animation-delay:.4s"/>'],
+['Escanea el QR','Se abre una página con «AutoCAD abierto» y un código QR. Con el celular en el mismo Wi‑Fi, escanéalo con la cámara.',
+ '<rect class="p" x="14" y="20" width="130" height="92" rx="6"/><circle class="ok" cx="28" cy="34" r="5"/><text class="t" x="38" y="38">AutoCAD abierto</text>'+qr(76,48)+'<rect class="p" x="170" y="22" width="52" height="96" rx="8"/><rect class="k" x="176" y="32" width="40" height="76"/><rect class="a scan" x="176" y="34" width="40" height="3"/>'],
+['Mira e imprime','El plano se actualiza solo. Toca «Imprimir en la PC», o «PDF en el celular» para imprimir desde el teléfono.',
+ '<rect class="p" x="84" y="8" width="72" height="124" rx="10"/><rect class="k" x="90" y="18" width="60" height="78"/><path class="l draw" d="M98 80V44h34v36zM132 62h12"/><rect class="a pulse" x="90" y="102" width="60" height="22" rx="5"/><text class="w" x="120" y="117" text-anchor="middle">Imprimir</text>']
+];
+const d=document.getElementById('ins'),$=i=>document.getElementById(i);
+let n=0,t=null,play=false;const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('dots').innerHTML=P.map(()=>'<i></i>').join('');
+function show(i){n=(i+P.length)%P.length;const p=P[n];$('esc').innerHTML=p[2];$('esc').setAttribute('aria-label',p[0]);$('tit').textContent=p[0];$('txt').textContent=p[1];
+ $('paso').textContent=`Paso ${n+1} de ${P.length} · PC`;[...$('dots').children].forEach((e,k)=>e.classList.toggle('on',k===n))}
+function auto(on){play=on;clearInterval(t);$('play').textContent=on?'❚❚':'▶';$('play').setAttribute('aria-label',on?'Pausar':'Reproducir');if(on)t=setInterval(()=>show(n+1),6500)}
+$('abrir').onclick=()=>{show(0);d.showModal();auto(!quiet)};
+$('cerrar').onclick=()=>d.close();d.onclose=()=>auto(false);
+d.onclick=e=>{if(e.target===d)d.close()};
+$('next').onclick=()=>{show(n+1);auto(false)};$('prev').onclick=()=>{show(n-1);auto(false)};
+$('play').onclick=()=>auto(!play);
+</script>
+</body>
+</html>
